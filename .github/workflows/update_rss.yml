@@ -1,0 +1,42 @@
+YAML
+name: Update Naju Recruit RSS
+
+on:
+  schedule:
+    # 매시간 15분마다 실행 (UTC 기준이므로 한국 시간 매시 15분에 동작)
+    - cron: "15 * * * *"
+  workflow_dispatch: # GitHub 웹에서 수동으로 즉시 실행할 수 있게 허용
+
+permissions:
+  contents: write # Actions가 rss.xml을 저장소에 커밋할 수 있도록 쓰기 권한 부여
+
+jobs:
+  build-rss:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run scraper
+        run: python scraper.py
+
+      - name: Commit and push if changed
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add rss.xml
+          if ! git diff --staged --quiet; then
+            git commit -m "Update rss.xml ($(date +'%Y-%m-%d %H:%M'))"
+            git push
+          else
+            echo "No changes in rss.xml"
+          fi
