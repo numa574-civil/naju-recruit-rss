@@ -1,4 +1,4 @@
-Python
+
 import re
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urljoin
